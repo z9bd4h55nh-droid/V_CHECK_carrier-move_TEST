@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Vector Dial" />
+  <title>Vector Dial // Azimuth Check</title>
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg-base: #F4F5F7;
+      --bg-card: #FFFFFF;
+      --bg-card-inner: #F1F2F4;
+      --border-subtle: #E2E4E9;
+      --text-main: #18181B;
+      --text-muted: #52525B;
+      --charcoal-deep: #18181B;
+      --slate-mid: #3F3F46;
+      --silver-soft: #A1A1AA;
+      --mist-accent: #D4D4D8;
+      --amber-carrier: #D97706;
+      --blue-vector: #2563EB;
+      --green: #129A58;
+      --yellow: #EAB308;
+      --red: #DC2626;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input[type="number"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(161, 161, 170, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(82, 82, 91, 0.08) 0%, transparent 40%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--charcoal-deep);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .brand-spectrum-bar {
+      display: flex;
+      width: 100%;
+      height: 4px;
+      overflow: hidden;
+    }
+    .seg-1 { width: 45%; background-color: var(--charcoal-deep); }
+    .seg-2 { width: 25%; background-color: var(--slate-mid); }
+    .seg-3 { width: 20%; background-color: var(--silver-soft); }
+    .seg-4 { width: 10%; background-color: var(--mist-accent); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-pill {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      color: var(--charcoal-deep);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pill.accent {
+      border-color: rgba(24, 24, 27, 0.3);
+      color: var(--charcoal-deep);
+      background: #E4E4E7;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .left-pane, .right-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        max-width: 1150px;
+        display: grid;
+        grid-template-columns: 500px 1fr;
+        align-items: start;
+        gap: 22px;
+        padding-top: 22px;
+      }
+      .left-pane {
+        position: sticky;
+        top: 76px;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(24, 24, 27, 0.05);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: var(--bg-card-inner);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .mode-btn .m-main {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--charcoal-deep);
+    }
+
+    .mode-btn .m-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .mode-btn.active {
+      background: var(--charcoal-deep);
+      border-color: var(--charcoal-deep);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(24, 24, 27, 0.22);
+    }
+
+    .mode-btn.active .m-main {
+      color: #FFFFFF;
+    }
+
+    .mode-btn.active .m-sub {
+      color: #D4D4D8;
+    }
+
+    .landscape-mode-card {
+      display: none;
+    }
+
+    .status-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-width: 1.5px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .traffic-box {
+      display: flex;
+      gap: 7px;
+      background: var(--charcoal-deep);
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid #3F3F46;
+      flex-shrink: 0;
+    }
+
+    .bulb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #3F3F46;
+      transition: all 0.2s ease;
+    }
+
+    .bulb.red.on {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red), 0 0 20px rgba(220, 38, 38, 0.65);
+    }
+
+    .bulb.yellow.on {
+      background: var(--yellow);
+      box-shadow: 0 0 10px var(--yellow), 0 0 20px rgba(234, 179, 8, 0.65);
+    }
+
+    .bulb.green.on {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green), 0 0 20px rgba(18, 154, 88, 0.65);
+    }
+
+    .status-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+
+    .radar-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 440px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    svg#radarSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      touch-action: none;
+    }
+
+    .hud-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--charcoal-deep);
+      border: 1.5px solid var(--silver-soft);
+      color: #FFFFFF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      box-shadow: 0 4px 12px rgba(24, 24, 27, 0.25);
+      z-index: 5;
+    }
+
+    .hud-badge.visible {
+      opacity: 1;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .ctrl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--charcoal-deep);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ctrl-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-base);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 2px 8px 2px 4px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .num-input-wrap.charcoal:focus-within {
+      border-color: var(--charcoal-deep);
+      box-shadow: 0 0 0 2.5px rgba(24, 24, 27, 0.16);
+    }
+
+    .num-input-wrap.blue:focus-within {
+      border-color: var(--blue-vector);
+      box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.18);
+    }
+
+    .num-input-wrap.amber:focus-within {
+      border-color: var(--amber-carrier);
+      box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.18);
+    }
+
+    .deg-input {
+      width: 62px;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 19px;
+      font-weight: 800;
+      text-align: right;
+      padding: 3px 2px;
+      -moz-appearance: textfield;
+    }
+
+    .deg-input::-webkit-outer-spin-button,
+    .deg-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .deg-unit {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      margin-left: 1px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E4E4E7;
+      outline: none;
+      margin: 8px 0 12px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid var(--charcoal-deep);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.25);
+    }
+
+    input[type="range"].blue-slider::-webkit-slider-thumb {
+      border-color: var(--blue-vector);
+    }
+
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      border-color: var(--amber-carrier);
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .step-btn {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      color: var(--charcoal-deep);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .step-btn:active {
+      background: #E4E4E7;
+      transform: scale(0.97);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tele-box {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .tele-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tele-v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--charcoal-deep);
+      margin-top: 2px;
+    }
+
+    .zone-list {
+      background: var(--bg-card-inner);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .zone-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      color: var(--charcoal-deep);
+    }
+
+    .protocol-box {
+      background: #F4F4F5;
+      border-left: 3.5px solid var(--charcoal-deep);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--charcoal-deep);
+      line-height: 1.55;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(24, 24, 27, 0.22);
+    }
+
+    @media (orientation: landscape) and (max-height: 580px) {
+      header {
+        position: relative;
+      }
+      .header-inner {
+        padding: 5px 12px 4px;
+      }
+      .brand-title {
+        font-size: 13px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .btn-pill {
+        padding: 3px 9px;
+        font-size: 11px;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 6px 10px 8px;
+        display: grid;
+        grid-template-columns: 45% 1fr;
+        gap: 10px;
+        align-items: stretch;
+        min-height: calc(100vh - 38px);
+      }
+
+      .left-pane {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        justify-content: space-between;
+      }
+
+      .portrait-mode-card {
+        display: none;
+      }
+      .landscape-mode-card {
+        display: block;
+        padding: 6px 10px;
+        border-radius: 12px;
+      }
+      .landscape-mode-card .mode-grid {
+        gap: 6px;
+      }
+      .landscape-mode-card .mode-btn {
+        padding: 4px 4px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .landscape-mode-card .mode-btn .m-main {
+        font-size: 12px;
+      }
+      .landscape-mode-card .mode-btn .m-sub {
+        font-size: 9px;
+      }
+
+      .status-card {
+        padding: 6px 10px;
+        border-radius: 12px;
+        gap: 8px;
+      }
+      .traffic-box {
+        padding: 4px 7px;
+        gap: 5px;
+      }
+      .bulb {
+        width: 12px;
+        height: 12px;
+      }
+      .status-title {
+        font-size: 12.5px;
+      }
+      .status-sub {
+        font-size: 10.5px;
+      }
+      #btnScrollDetails {
+        display: none;
+      }
+
+      .dial-card-landscape {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px;
+        border-radius: 12px;
+        min-height: 0;
+      }
+      .radar-wrap {
+        width: min(100%, calc(100vh - 115px));
+        max-width: calc(100vh - 115px);
+        max-height: calc(100vh - 115px);
+      }
+      .legend-bar {
+        display: none;
+      }
+
+      .right-pane {
+        gap: 6px;
+        justify-content: space-between;
+      }
+      .right-pane .ctrl-card {
+        padding: 7px 10px;
+        border-radius: 12px;
+      }
+      .ctrl-header {
+        margin-bottom: 4px;
+      }
+      .ctrl-title {
+        font-size: 12px;
+      }
+      .num-input-wrap {
+        padding: 0 6px 0 3px;
+        border-radius: 7px;
+      }
+      .deg-input {
+        width: 50px;
+        font-size: 14px;
+        padding: 1px 2px;
+      }
+      .deg-unit {
+        font-size: 13px;
+      }
+      input[type="range"] {
+        height: 6px;
+        margin: 4px 0 6px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+        border-width: 2.5px;
+      }
+      .step-grid {
+        gap: 5px;
+      }
+      .step-btn {
+        padding: 4px 0;
+        font-size: 11px;
+        border-radius: 7px;
+      }
+
+      #detailsSection {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="brand-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span id="txtTitle">Vector Dial Azimuth Check</span>
+        </div>
+        <div class="brand-sub" id="txtSubtitle">MODE 6.2 | UN-DAMPED (&gt;12 KT)</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-pill accent" id="btnInstall" type="button">📲 <span id="txtInstall">Install App</span></button>
+        <button class="btn-pill" id="btnLang" type="button">EN / 繁中</button>
+      </div>
+    </div>
+    <div class="brand-spectrum-bar" aria-hidden="true">
+      <div class="seg-1"></div>
+      <div class="seg-2"></div>
+      <div class="seg-3"></div>
+      <div class="seg-4"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="left-pane">
+      <section class="card portrait-mode-card">
+        <div class="section-label">
+          <span id="lblModeCount">CONFIGURATION MODE</span>
+          <span style="font-family:monospace;color:#18181B;font-weight:800;" id="lblSectorSpec">TYPE-A (4-ZONE)</span>
+        </div>
+        <div class="mode-grid">
+          <button type="button" class="mode-btn active" data-mode="1">
+            <span class="m-main" id="btnMode1">Mode 1</span>
+            <span class="m-sub">TYPE-A</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="2">
+            <span class="m-main" id="btnMode2">Mode 2</span>
+            <span class="m-sub">TYPE-B</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="3">
+            <span class="m-main" id="btnMode3">Mode 3</span>
+            <span class="m-sub">TYPE-A</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card status-card" id="statusCard">
+        <div class="traffic-box">
+          <div class="bulb red" id="bulbRed"></div>
+          <div class="bulb yellow" id="bulbYellow"></div>
+          <div class="bulb green" id="bulbGreen"></div>
+        </div>
+        <div class="status-info">
+          <div class="status-title" id="statusTitle">GREEN · SAFE TO OPERATE</div>
+          <div class="status-sub" id="statusSub">Offset -1° | Safe Zone</div>
+        </div>
+        <button type="button" class="btn-pill" id="btnScrollDetails">
+          <span id="txtDetailsBtn">Details ↓</span>
+        </button>
+      </section>
+
+      <section class="card dial-card-landscape">
+        <div class="radar-wrap" id="radarWrap">
+          <div class="hud-badge" id="hudBadge">A: 149°</div>
+          <svg id="radarSvg" viewBox="-225 -225 450 450">
+            <defs>
+              <radialGradient id="dialBg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="82%" stop-color="#F8F9FA" />
+                <stop offset="100%" stop-color="#ECEEF2" />
+              </radialGradient>
+            </defs>
+
+            <circle cx="0" cy="0" r="185" fill="url(#dialBg)" stroke="#18181B" stroke-width="2.2" />
+            <circle cx="0" cy="0" r="154" fill="none" stroke="#D97706" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 4" />
+            <circle cx="0" cy="0" r="136" fill="none" stroke="#A1A1AA" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="2 4" />
+            <circle cx="0" cy="0" r="90" fill="none" stroke="#A1A1AA" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="2 4" />
+
+            <g id="sectorLayer"></g>
+            <g id="tickLayer"></g>
+
+            <!-- Layer 1 (Bottom): Carrier / Vessel Hull (Heading H, Amber, Self-Centered at (0,0)) -->
+            <g id="carrierGroup" style="cursor:grab; touch-action:none;">
+              <g id="carrierVisual">
+                <rect x="-26" y="-69" width="52" height="138" fill="transparent" />
+                <polygon points="0,-55 15,-31 15,57 10,65 -10,65 -15,57 -15,-31" fill="rgba(24,24,27,0.14)" transform="translate(2, 2)" />
+                <polygon points="0,-55 15,-31 15,57 10,65 -10,65 -15,57 -15,-31" fill="#F59E0B" stroke="#78350F" stroke-width="1.8" stroke-linejoin="round" />
+                <polygon points="0,-55 11,-33 -11,-33" fill="#FEF3C7" stroke="#78350F" stroke-width="1" />
+                <line x1="0" y1="-55" x2="0" y2="-65" stroke="#B45309" stroke-width="2.6" stroke-linecap="round" />
+                <rect x="-8" y="-25" width="16" height="80" rx="2.5" fill="#B45309" stroke="#FEF3C7" stroke-width="1.1" />
+                <line x1="-8" y1="-5" x2="8" y2="-5" stroke="#FEF3C7" stroke-width="1" />
+                <line x1="-8" y1="15" x2="8" y2="15" stroke="#FEF3C7" stroke-width="1" />
+                <line x1="-8" y1="35" x2="8" y2="35" stroke="#FEF3C7" stroke-width="1" />
+                <circle cx="0" cy="0" r="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.2" />
+                <rect x="-10" y="58" width="20" height="5" rx="1.5" fill="#18181B" opacity="0.85" />
+              </g>
+            </g>
+
+            <!-- Layer 2 (Middle): Reference Vector V (Royal Blue) -->
+            <g id="streamGroup" style="cursor:grab; touch-action:none;">
+              <rect x="-22" y="-218" width="44" height="175" fill="transparent" />
+              <line x1="0" y1="-185" x2="0" y2="-48" stroke="#2563EB" stroke-width="2.6" stroke-dasharray="5 4" />
+              <polygon points="0,-42 -7,-56 7,-56" fill="#2563EB" />
+              <circle cx="0" cy="-198" r="15" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2" />
+              <text x="0" y="-194" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="monospace">V</text>
+            </g>
+
+            <!-- Layer 3 (Topmost): Primary Pointer A (Charcoal Grayscale) -->
+            <g id="turretGroup" style="cursor:grab; touch-action:none;">
+              <rect x="-24" y="-155" width="48" height="185" fill="transparent" />
+              <line x1="0" y1="0" x2="0" y2="-134" stroke="#18181B" stroke-width="3.2" />
+              <circle cx="0" cy="-134" r="15" fill="#18181B" stroke="#FFFFFF" stroke-width="2.4" />
+              <circle cx="0" cy="-134" r="4.5" fill="#FFFFFF" />
+              <rect x="-14" y="-20" width="28" height="40" rx="7" fill="#3F3F46" stroke="#FFFFFF" stroke-width="2" />
+              <polygon points="0,-38 7,-20 -7,-20" fill="#18181B" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round" />
+              <circle cx="0" cy="0" r="7" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="legend-bar">
+          <div class="legend-item"><span class="dot" style="background:#18181B;"></span><span id="legTurret">Pointer A (Drag)</span></div>
+          <div class="legend-item"><span class="dot" style="background:#2563EB;"></span><span id="legStream">Vector V (Drag)</span></div>
+          <div class="legend-item"><span class="dot" style="background:#D97706;"></span><span id="legCarrier">Hull H (1-Finger Move / 2-Finger Rotate)</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="right-pane">
+      <section class="card landscape-mode-card">
+        <div class="mode-grid">
+          <button type="button" class="mode-btn active" data-mode="1">
+            <span class="m-main" id="btnMode1Land">Mode 1</span>
+            <span class="m-sub">TYPE-A</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="2">
+            <span class="m-main" id="btnMode2Land">Mode 2</span>
+            <span class="m-sub">TYPE-B</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="3">
+            <span class="m-main" id="btnMode3Land">Mode 3</span>
+            <span class="m-sub">TYPE-A</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card ctrl-card">
+        <div class="ctrl-header">
+          <div class="ctrl-title">
+            <span style="color:#18181B;">●</span>
+            <span id="lblTurret">Pointer A (Primary Pointer)</span>
+          </div>
+          <div class="ctrl-right">
+            <button type="button" class="btn-pill" id="btnAlignStern" style="font-size:11px;padding:4px 8px;">
+              <span id="txtSternBtn">Align H -180°</span>
+            </button>
+            <label class="num-input-wrap charcoal" aria-label="Primary Pointer A Degrees">
+              <input type="number" class="deg-input" id="numTurret" min="0" max="359" inputmode="numeric" value="149" style="color:#18181B;" />
+              <span class="deg-unit" style="color:#18181B;">°</span>
+            </label>
+          </div>
+        </div>
+        <input type="range" id="rngTurret" min="0" max="359" value="149" />
+        <div class="step-grid">
+          <button type="button" class="step-btn" data-target="turret" data-delta="-30">-30°</button>
+          <button type="button" class="step-btn" data-target="turret" data-delta="-1">-1°</button>
+          <button type="button" class="step-btn" data-target="turret" data-delta="1">+1°</button>
+          <button type="button" class="step-btn" data-target="turret" data-delta="30">+30°</button>
+        </div>
+      </section>
+
+      <section class="card ctrl-card">
+        <div class="ctrl-header">
+          <div class="ctrl-title">
+            <span style="color:#2563EB;">●</span>
+            <span id="lblStream">Vector V (Reference Vector)</span>
+          </div>
+          <div class="ctrl-right">
+            <label class="num-input-wrap blue" aria-label="Reference Vector V Degrees">
+              <input type="number" class="deg-input" id="numStream" min="0" max="359" inputmode="numeric" value="150" style="color:#2563EB;" />
+              <span class="deg-unit" style="color:#2563EB;">°</span>
+            </label>
+          </div>
+        </div>
+        <input type="range" class="blue-slider" id="rngStream" min="0" max="359" value="150" />
+        <div class="step-grid">
+          <button type="button" class="step-btn" data-target="stream" data-delta="-30">-30°</button>
+          <button type="button" class="step-btn" data-target="stream" data-delta="-1">-1°</button>
+          <button type="button" class="step-btn" data-target="stream" data-delta="1">+1°</button>
+          <button type="button" class="step-btn" data-target="stream" data-delta="30">+30°</button>
+        </div>
+      </section>
+
+      <section class="card ctrl-card">
+        <div class="ctrl-header">
+          <div class="ctrl-title">
+            <span style="color:#D97706;">●</span>
+            <span id="lblCarrier">Heading H (Carrier Heading)</span>
+          </div>
+          <div class="ctrl-right">
+            <button type="button" class="btn-pill" id="btnResetCarrierPos" style="font-size:11px;padding:4px 8px;">
+              <span id="txtResetCarrierBtn">Reset Pos (180°)</span>
+            </button>
+            <label class="num-input-wrap amber" aria-label="Carrier Heading H Degrees">
+              <input type="number" class="deg-input" id="numCarrier" min="0" max="359" inputmode="numeric" value="329" style="color:#B45309;" />
+              <span class="deg-unit" style="color:#B45309;">°</span>
+            </label>
+          </div>
+        </div>
+        <input type="range" class="amber-slider" id="rngCarrier" min="0" max="359" value="329" />
+        <div class="step-grid">
+          <button type="button" class="step-btn" data-target="carrier" data-delta="-30">-30°</button>
+          <button type="button" class="step-btn" data-target="carrier" data-delta="-1">-1°</button>
+          <button type="button" class="step-btn" data-target="carrier" data-delta="1">+1°</button>
+          <button type="button" class="step-btn" data-target="carrier" data-delta="30">+30°</button>
+        </div>
+      </section>
+
+      <section class="card" id="detailsSection">
+        <div class="section-label">
+          <span id="lblTelemetry">SUMMARY &amp; SAFE AZIMUTH SECTORS</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tele-box">
+            <div class="tele-k" id="tkTurret">Pointer A / Vector V</div>
+            <div class="tele-v" id="tvAngles">149° / 150°</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-k" id="tkOffset">Relative Offset (CCW from A is +)</div>
+            <div class="tele-v" id="tvOffset">-1°</div>
+          </div>
+        </div>
+
+        <div class="zone-list">
+          <div class="zone-row">
+            <span style="color:#129A58;font-weight:800;" id="lblGreenRange">🟢 Green Safe Wind V (0°~359°):</span>
+            <span style="font-family:monospace;font-weight:800;" id="valGreenRange">119° ~ 179°</span>
+          </div>
+          <div class="zone-row">
+            <span style="color:#B45309;font-weight:800;" id="lblYellowRange">🟡 Yellow Standby Wind V (0°~359°):</span>
+            <span style="font-family:monospace;font-weight:800;" id="valYellowRange">239° ~ 059°</span>
+          </div>
+        </div>
+
+        <div class="protocol-box" id="protocolText"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:16px;color:#18181B;" id="modTitle">📲 Add to Home Screen (Offline)</strong>
+        <button type="button" class="btn-pill" id="btnCloseModal">✕</button>
+      </div>
+      <div style="font-size:13px;color:#3F3F46;line-height:1.6;" id="modBody">
+        <p style="margin-top:0;">Built-in offline cache allows full-screen execution without network signal:</p>
+        <p><strong>iPhone / iPad (Safari):</strong><br>Tap Share icon ➔ "Add to Home Screen" ➔ Tap "Add".</p>
+        <p style="margin-bottom:0;"><strong>Android (Chrome):</strong><br>Tap "⋮" menu ➔ "Add to Home screen" or "Install app".</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var DEFAULT_CARRIER_RADIUS = 113;
+
+      function getDefaultCarrierCoords(turretDeg) {
+        var oppDeg = ((Math.round(Number(turretDeg)) + 180) % 360 + 360) % 360;
+        var rad = ((oppDeg - 90) * Math.PI) / 180;
+        return {
+          x: Math.round(DEFAULT_CARRIER_RADIUS * Math.cos(rad) * 10) / 10,
+          y: Math.round(DEFAULT_CARRIER_RADIUS * Math.sin(rad) * 10) / 10
+        };
+      }
+
+      var initCoords = getDefaultCarrierCoords(149);
+
+      var state = {
+        lang: "en",
+        mode: 1,
+        turret: 149,
+        stream: 150,
+        carrier: 329,
+        carrierX: initCoords.x,
+        carrierY: initCoords.y,
+        dragging: null,
+        activePointerId: null,
+        dragStartPointerDeg: 0,
+        dragStartValueDeg: 0,
+        dragStartSvgPt: { x: 0, y: 0 },
+        dragStartCarrierPos: { x: 0, y: 0 },
+        twoFingerActive: false,
+        twoFingerStartAngle: 0,
+        twoFingerStartHeading: 0
+      };
+
+      var i18n = {
+        zh: {
+          title: "Vector Dial 方位角檢核器",
+          subtitle: "MODE 6.2 | UN-DAMPED (>12 KT)",
+          install: "安裝 App",
+          modeCount: "組態模式 (MODE)",
+          mode1: "模式 1",
+          mode2: "模式 2",
+          mode3: "模式 3",
+          detailsBtn: "明細 ↓",
+          legTurret: "主指針 A (拖曳旋轉)",
+          legStream: "基準流向 V (拖曳旋轉)",
+          legCarrier: "載具 H (單指移動 / 雙指旋轉)",
+          lblTurret: "主指針 A (Primary Pointer)",
+          sternBtn: "對齊載具 -180°",
+          lblStream: "基準流向 V (Reference Vector)",
+          lblCarrier: "載具航向 H (Carrier Heading)",
+          resetCarrierBtn: "船位歸位 (180°)",
+          lblTelemetry: "計算明細與容許方位區間 (SUMMARY)",
+          tkTurret: "主指針 A / 基準流向 V",
+          tkOffset: "相對偏差角 (以機艙 A 為準逆時針為+)",
+          lblGreenRange: "🟢 綠區容許風向 V (0°~359°)：",
+          lblYellowRange: "🟡 黃區待機風向 V (0°~359°)：",
+          statusGreen: "綠區安全 · 可執行作業",
+          statusYellow: "黃區待機 · 容許停留",
+          statusRed: "紅區禁止 · 嚴禁停留",
+          subPrefix: "相對偏差 ",
+          zoneGreen: "安全區",
+          zoneYellow: "待機區",
+          zoneRed: "禁止區",
+          hudTurret: "指針 A",
+          hudStream: "流向 V",
+          hudCarrier: "航向 H",
+          proto1: "<strong>[模式 1 規範]</strong>：將主軸對齊 6 點鐘方向並解除鎖定，將主指針 A 偏轉至<strong>綠區或黃區</strong>待機，嚴禁停留在紅區。",
+          proto2Red: "<strong>[模式 2 警告 — 立即中止]</strong>：目前落入紅區（或無法確保停留在綠/黃區），<strong>嚴禁執行第 2 階段載入！</strong>請退回模式 1 並依 TYPE-A 方位規避。",
+          proto2Safe: "<strong>[模式 2 規範]</strong>：僅在可確保主指針 A 停留在綠區或黃區時才准許載入第 2 軸（注意以機艙 A 為準逆時針 +110°~+150° 為紅區）；載入後解除鎖定並偏轉至安全區。",
+          proto3: "<strong>[模式 3 規範]</strong>：解除鎖定並將主指針 A 偏轉至<strong>綠區或黃區</strong>（避開紅區），持續監控感測器讀數與目視狀態。",
+          modTitle: "📲 加入手機主畫面 (離線模式)",
+          modBody: '<p style="margin-top:0;">本工具內建離線快取引擎，加入手機主畫面後即使處於無訊號區域亦可全螢幕運作：</p><p><strong>iPhone / iPad (Safari)：</strong><br>點擊底部「分享」圖示 ➔ 選擇「加入主畫面」➔ 點擊右上角「新增」。</p><p style="margin-bottom:0;"><strong>Android (Chrome)：</strong><br>點擊右上角「⋮」選單 ➔ 選擇「加到主畫面」或「安裝應用程式」。</p>'
+        },
+        en: {
+          title: "Vector Dial Azimuth Check",
+          subtitle: "MODE 6.2 | UN-DAMPED (>12 KT)",
+          install: "Install App",
+          modeCount: "CONFIGURATION MODE",
+          mode1: "Mode 1",
+          mode2: "Mode 2",
+          mode3: "Mode 3",
+          detailsBtn: "Details ↓",
+          legTurret: "Pointer A (Drag)",
+          legStream: "Vector V (Drag)",
+          legCarrier: "Hull H (1-Finger Move / 2-Finger Rotate)",
+          lblTurret: "Pointer A (Primary Pointer)",
+          sternBtn: "Align H -180°",
+          lblStream: "Vector V (Reference Vector)",
+          lblCarrier: "Heading H (Carrier Heading)",
+          resetCarrierBtn: "Reset Pos (180°)",
+          lblTelemetry: "SUMMARY & SAFE AZIMUTH SECTORS",
+          tkTurret: "Pointer A / Vector V",
+          tkOffset: "Relative Offset (CCW from A is +)",
+          lblGreenRange: "🟢 Green Safe Wind V (0°~359°):",
+          lblYellowRange: "🟡 Yellow Standby Wind V (0°~359°):",
+          statusGreen: "GREEN · SAFE TO OPERATE",
+          statusYellow: "YELLOW · STANDBY ALLOWED",
+          statusRed: "RED · HOLD PROHIBITED",
+          subPrefix: "Offset ",
+          zoneGreen: "Safe Zone",
+          zoneYellow: "Standby Zone",
+          zoneRed: "Restricted Zone",
+          hudTurret: "A",
+          hudStream: "V",
+          hudCarrier: "H",
+          proto1: "<strong>[Mode 1 Protocol]</strong>: Position primary axis to 6 o'clock, release locks, and align Pointer A into <strong>Green or Yellow zone</strong>. Do not hold in Red zone.",
+          proto2Red: "<strong>[Mode 2 Warning — ABORT]</strong>: Currently in Red zone (or safe zone cannot be maintained). <strong>DO NOT load Stage 2!</strong> Revert to Mode 1 TYPE-A shelter.",
+          proto2Safe: "<strong>[Mode 2 Protocol]</strong>: Load Axis 2 only if Green/Yellow zone can be maintained (note CCW +110° to +150° from Pointer A is Red wedge). Release locks and align to safe zone.",
+          proto3: "<strong>[Mode 3 Protocol]</strong>: Release locks and align Pointer A into <strong>Green or Yellow zone</strong> (avoid Red zones). Maintain continuous sensor & visual monitoring.",
+          modTitle: "📲 Add to Home Screen (Offline)",
+          modBody: '<p style="margin-top:0;">Built-in offline cache allows full-screen execution without network signal:</p><p><strong>iPhone / iPad (Safari):</strong><br>Tap Share icon ➔ "Add to Home Screen" ➔ Tap "Add".</p><p style="margin-bottom:0;"><strong>Android (Chrome):</strong><br>Tap "⋮" menu ➔ "Add to Home screen" or "Install app".</p>'
+        }
+      };
+
+      function norm360(deg) {
+        return ((Math.round(Number(deg)) % 360) + 360) % 360;
+      }
+
+      function getSignedOffset(pointerADeg, vectorVDeg) {
+        var diff = (((pointerADeg - vectorVDeg + 180) % 360) + 360) % 360 - 180;
+        if (diff === -180) return 180;
+        return diff;
+      }
+
+      function fmtSigned(deg) {
+        if (deg > 0) return "+" + deg + "°";
+        return deg + "°";
+      }
+
+      function pad3(deg) {
+        return String(norm360(deg)).padStart(3, "0") + "°";
+      }
+
+      function evaluateZone(mode, offset) {
+        if (mode === 1 || mode === 3) {
+          if (offset >= -30 && offset <= 30) return "green";
+          if ((offset > -90 && offset < -30) || (offset > 30 && offset < 90)) return "red";
+          return "yellow";
+        } else {
+          if (offset >= -30 && offset <= 30) return "green";
+          if (offset > -90 && offset < -30) return "red";
+          if (offset >= -180 && offset <= -90) return "yellow";
+          if (offset > 30 && offset < 90) return "red";
+          if (offset >= 90 && offset <= 110) return "yellow";
+          if (offset > 110 && offset < 150) return "red";
+          return "yellow";
+        }
+      }
+
+      function offsetRangeToCompassText(pointerADeg, minOff, maxOff) {
+        var startCompass = norm360(pointerADeg - maxOff);
+        var endCompass = norm360(pointerADeg - minOff);
+        return pad3(startCompass) + " ~ " + pad3(endCompass);
+      }
+
+      function createSectorPath(radius, startAngleCW, endAngleCW) {
+        var toRad = function (deg) {
+          return ((deg - 90) * Math.PI) / 180;
+        };
+        var sweep = (((endAngleCW - startAngleCW) % 360) + 360) % 360;
+        if (sweep === 0) sweep = 360;
+        var largeArc = sweep > 180 ? 1 : 0;
+        var x1 = radius * Math.cos(toRad(startAngleCW));
+        var y1 = radius * Math.sin(toRad(startAngleCW));
+        var x2 = radius * Math.cos(toRad(endAngleCW));
+        var y2 = radius * Math.sin(toRad(endAngleCW));
+        return "M 0 0 L " + x1.toFixed(2) + " " + y1.toFixed(2) + " A " + radius + " " + radius + " 0 " + largeArc + " 1 " + x2.toFixed(2) + " " + y2.toFixed(2) + " Z";
+      }
+
+      function buildTicks() {
+        var tickLayer = document.getElementById("tickLayer");
+        if (!tickLayer) return;
+        var html = "";
+        for (var d = 0; d < 360; d += 10) {
+          var isMajor = d % 30 === 0;
+          var r1 = isMajor ? 173 : 178;
+          var r2 = 185;
+          var rad = ((d - 90) * Math.PI) / 180;
+          var x1 = r1 * Math.cos(rad);
+          var y1 = r1 * Math.sin(rad);
+          var x2 = r2 * Math.cos(rad);
+          var y2 = r2 * Math.sin(rad);
+          html += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (isMajor ? "#18181B" : "#A1A1AA") + '" stroke-width="' + (isMajor ? 2 : 1) + '" />';
+
+          if (isMajor) {
+            var tr = 204;
+            var tx = tr * Math.cos(rad);
+            var ty = tr * Math.sin(rad);
+            var label = d + "°";
+            var color = "#52525B";
+            var weight = "700";
+            if (d === 0) { label = "N"; color = "#18181B"; weight = "900"; }
+            else if (d === 90) { label = "E"; color = "#18181B"; weight = "800"; }
+            else if (d === 180) { label = "S"; color = "#18181B"; weight = "800"; }
+            else if (d === 270) { label = "W"; color = "#18181B"; weight = "800"; }
+            html += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 4).toFixed(1) + '" text-anchor="middle" fill="' + color + '" font-size="11" font-weight="' + weight + '" font-family="monospace">' + label + '</text>';
+          }
+        }
+        tickLayer.innerHTML = html;
+      }
+
+      function renderSectors() {
+        var sectorLayer = document.getElementById("sectorLayer");
+        if (!sectorLayer) return;
+        var a = state.turret;
+        var zones = state.mode === 2
+          ? [
+              { min: -30, max: 30, color: "rgba(18, 154, 88, 0.24)", stroke: "#129A58" },
+              { min: -90, max: -30, color: "rgba(220, 38, 38, 0.22)", stroke: "#DC2626" },
+              { min: -180, max: -90, color: "rgba(234, 179, 8, 0.26)", stroke: "#CA8A04" },
+              { min: 30, max: 90, color: "rgba(220, 38, 38, 0.22)", stroke: "#DC2626" },
+              { min: 90, max: 110, color: "rgba(234, 179, 8, 0.28)", stroke: "#CA8A04" },
+              { min: 110, max: 150, color: "rgba(220, 38, 38, 0.28)", stroke: "#DC2626" },
+              { min: 150, max: 180, color: "rgba(234, 179, 8, 0.26)", stroke: "#CA8A04" }
+            ]
+          : [
+              { min: -30, max: 30, color: "rgba(18, 154, 88, 0.24)", stroke: "#129A58" },
+              { min: -90, max: -30, color: "rgba(220, 38, 38, 0.22)", stroke: "#DC2626" },
+              { min: 30, max: 90, color: "rgba(220, 38, 38, 0.22)", stroke: "#DC2626" },
+              { min: 90, max: 270, color: "rgba(234, 179, 8, 0.24)", stroke: "#CA8A04" }
+            ];
+
+        var html = "";
+        for (var i = 0; i < zones.length; i++) {
+          var z = zones[i];
+          var startCW = norm360(a - z.max);
+          var endCW = norm360(a - z.min);
+          var d = createSectorPath(136, startCW, endCW);
+          html += '<path d="' + d + '" fill="' + z.color + '" stroke="' + z.stroke + '" stroke-width="1.2" stroke-opacity="0.65" />';
+        }
+
+        var markers = state.mode === 2
+          ? [-30, 30, -90, 90, 110, 150]
+          : [-30, 30, -90, 90];
+
+        for (var j = 0; j < markers.length; j++) {
+          var m = markers[j];
+          var angCW = norm360(a - m);
+          var rad = ((angCW - 90) * Math.PI) / 180;
+          var lx = 120 * Math.cos(rad);
+          var ly = 120 * Math.sin(rad);
+          var txt = m > 0 ? "+" + m + "°" : m + "°";
+          html += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" text-anchor="middle" fill="#18181B" font-size="9" font-weight="800" font-family="monospace">' + txt + '</text>';
+        }
+
+        sectorLayer.innerHTML = html;
+      }
+
+      function updateUI(skipFocusedInput) {
+        var t = i18n[state.lang];
+        var offset = getSignedOffset(state.turret, state.stream);
+        var zone = evaluateZone(state.mode, offset);
+
+        document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+        document.getElementById("txtTitle").textContent = t.title;
+        document.getElementById("txtSubtitle").textContent = t.subtitle;
+        document.getElementById("txtInstall").textContent = t.install;
+        document.getElementById("lblModeCount").textContent = t.modeCount;
+        document.getElementById("btnMode1").textContent = t.mode1;
+        document.getElementById("btnMode2").textContent = t.mode2;
+        document.getElementById("btnMode3").textContent = t.mode3;
+        document.getElementById("btnMode1Land").textContent = t.mode1;
+        document.getElementById("btnMode2Land").textContent = t.mode2;
+        document.getElementById("btnMode3Land").textContent = t.mode3;
+        document.getElementById("lblSectorSpec").textContent = state.mode === 2 ? "TYPE-B (7-ZONE)" : "TYPE-A (4-ZONE)";
+        document.getElementById("txtDetailsBtn").textContent = t.detailsBtn;
+        document.getElementById("legTurret").textContent = t.legTurret;
+        document.getElementById("legStream").textContent = t.legStream;
+        document.getElementById("legCarrier").textContent = t.legCarrier;
+        document.getElementById("lblTurret").textContent = t.lblTurret;
+        document.getElementById("txtSternBtn").textContent = t.sternBtn;
+        document.getElementById("lblStream").textContent = t.lblStream;
+        document.getElementById("lblCarrier").textContent = t.lblCarrier;
+        document.getElementById("txtResetCarrierBtn").textContent = t.resetCarrierBtn;
+        document.getElementById("lblTelemetry").textContent = t.lblTelemetry;
+        document.getElementById("tkTurret").textContent = t.tkTurret;
+        document.getElementById("tkOffset").textContent = t.tkOffset;
+        document.getElementById("lblGreenRange").textContent = t.lblGreenRange;
+        document.getElementById("lblYellowRange").textContent = t.lblYellowRange;
+        document.getElementById("modTitle").textContent = t.modTitle;
+        document.getElementById("modBody").innerHTML = t.modBody;
+
+        var modeBtns = document.querySelectorAll(".mode-btn");
+        for (var i = 0; i < modeBtns.length; i++) {
+          var btn = modeBtns[i];
+          if (Number(btn.getAttribute("data-mode")) === state.mode) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        }
+
+        document.getElementById("rngTurret").value = state.turret;
+        document.getElementById("rngStream").value = state.stream;
+        document.getElementById("rngCarrier").value = state.carrier;
+
+        var numTurret = document.getElementById("numTurret");
+        var numStream = document.getElementById("numStream");
+        var numCarrier = document.getElementById("numCarrier");
+        if (!skipFocusedInput || document.activeElement !== numTurret) {
+          numTurret.value = state.turret;
+        }
+        if (!skipFocusedInput || document.activeElement !== numStream) {
+          numStream.value = state.stream;
+        }
+        if (!skipFocusedInput || document.activeElement !== numCarrier) {
+          numCarrier.value = state.carrier;
+        }
+
+        document.getElementById("turretGroup").setAttribute("transform", "rotate(" + state.turret + ")");
+        document.getElementById("streamGroup").setAttribute("transform", "rotate(" + state.stream + ")");
+        document.getElementById("carrierGroup").setAttribute(
+          "transform",
+          "translate(" + state.carrierX.toFixed(1) + ", " + state.carrierY.toFixed(1) + ") rotate(" + state.carrier + ")"
+        );
+        renderSectors();
+
+        var bulbRed = document.getElementById("bulbRed");
+        var bulbYellow = document.getElementById("bulbYellow");
+        var bulbGreen = document.getElementById("bulbGreen");
+        var statusCard = document.getElementById("statusCard");
+        var statusTitle = document.getElementById("statusTitle");
+        var statusSub = document.getElementById("statusSub");
+
+        bulbRed.classList.toggle("on", zone === "red");
+        bulbYellow.classList.toggle("on", zone === "yellow");
+        bulbGreen.classList.toggle("on", zone === "green");
+
+        if (zone === "green") {
+          statusCard.style.borderColor = "#129A58";
+          statusCard.style.backgroundColor = "#F2FBF6";
+          statusTitle.style.color = "#0D7A45";
+          statusTitle.textContent = t.statusGreen;
+          statusSub.textContent = t.subPrefix + fmtSigned(offset) + " | " + t.zoneGreen;
+        } else if (zone === "yellow") {
+          statusCard.style.borderColor = "#D97706";
+          statusCard.style.backgroundColor = "#FFFBEB";
+          statusTitle.style.color = "#B45309";
+          statusTitle.textContent = t.statusYellow;
+          statusSub.textContent = t.subPrefix + fmtSigned(offset) + " | " + t.zoneYellow;
+        } else {
+          statusCard.style.borderColor = "#DC2626";
+          statusCard.style.backgroundColor = "#FEF2F2";
+          statusTitle.style.color = "#B91C1C";
+          statusTitle.textContent = t.statusRed;
+          statusSub.textContent = t.subPrefix + fmtSigned(offset) + " | " + t.zoneRed;
+        }
+
+        document.getElementById("tvAngles").textContent = pad3(state.turret) + " / " + pad3(state.stream);
+        document.getElementById("tvOffset").textContent = fmtSigned(offset);
+        document.getElementById("tvOffset").style.color =
+          zone === "green" ? "#129A58" : zone === "yellow" ? "#B45309" : "#DC2626";
+
+        var greenTxt = offsetRangeToCompassText(state.turret, -30, 30);
+        document.getElementById("valGreenRange").textContent = greenTxt;
+
+        if (state.mode === 2) {
+          var y1 = offsetRangeToCompassText(state.turret, -180, -90);
+          var y2 = offsetRangeToCompassText(state.turret, 90, 110);
+          var y3 = offsetRangeToCompassText(state.turret, 150, 180);
+          document.getElementById("valYellowRange").textContent = y1 + " | " + y2 + " | " + y3;
+        } else {
+          document.getElementById("valYellowRange").textContent = offsetRangeToCompassText(state.turret, 90, 270);
+        }
+
+        var protoEl = document.getElementById("protocolText");
+        if (state.mode === 1) {
+          protoEl.innerHTML = t.proto1;
+          protoEl.style.borderLeftColor = "#18181B";
+        } else if (state.mode === 2) {
+          protoEl.innerHTML = zone === "red" ? t.proto2Red : t.proto2Safe;
+          protoEl.style.borderLeftColor = zone === "red" ? "#DC2626" : "#D97706";
+        } else {
+          protoEl.innerHTML = t.proto3;
+          protoEl.style.borderLeftColor = "#18181B";
+        }
+      }
+
+      function setupRadarDrag() {
+        var svg = document.getElementById("radarSvg");
+        var hud = document.getElementById("hudBadge");
+        if (!svg || !hud) return;
+
+        function getRawPointerDegFromXY(clientX, clientY) {
+          var rect = svg.getBoundingClientRect();
+          var cx = rect.left + rect.width / 2;
+          var cy = rect.top + rect.height / 2;
+          var rad = Math.atan2(clientY - cy, clientX - cx);
+          return (rad * 180) / Math.PI + 90;
+        }
+
+        function clientToSvgCoords(clientX, clientY) {
+          var rect = svg.getBoundingClientRect();
+          var scaleX = 450 / rect.width;
+          var scaleY = 450 / rect.height;
+          return {
+            x: (clientX - rect.left) * scaleX - 225,
+            y: (clientY - rect.top) * scaleY - 225
+          };
+        }
+
+        function getTwoFingerAngleDeg(t1, t2) {
+          var rad = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
+          return (rad * 180) / Math.PI;
+        }
+
+        function isPointNearCarrier(svgPt) {
+          var dx = svgPt.x - state.carrierX;
+          var dy = svgPt.y - state.carrierY;
+          var rad = (-state.carrier * Math.PI) / 180;
+          var lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+          var ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+          return Math.abs(lx) <= 44 && Math.abs(ly) <= 85;
+        }
+
+        function updateHud() {
+          if (!state.dragging) return;
+          var t = i18n[state.lang];
+          if (state.dragging === "turret") hud.textContent = t.hudTurret + ": " + pad3(state.turret);
+          if (state.dragging === "stream") hud.textContent = t.hudStream + ": " + pad3(state.stream);
+          if (state.dragging === "carrier") {
+            hud.textContent = t.hudCarrier + ": " + pad3(state.carrier) + " (" + Math.round(state.carrierX) + "," + Math.round(state.carrierY) + ")";
+          }
+        }
+
+        function beginSingleDrag(target, clientX, clientY, pointerId) {
+          state.dragging = target;
+          state.activePointerId = pointerId != null ? pointerId : null;
+          state.twoFingerActive = false;
+          if (target === "carrier") {
+            state.dragStartSvgPt = clientToSvgCoords(clientX, clientY);
+            state.dragStartCarrierPos = { x: state.carrierX, y: state.carrierY };
+          } else {
+            state.dragStartPointerDeg = getRawPointerDegFromXY(clientX, clientY);
+            state.dragStartValueDeg = state[target];
+          }
+          updateHud();
+          hud.classList.add("visible");
+        }
+
+        function moveSingleDrag(clientX, clientY) {
+          if (!state.dragging || state.twoFingerActive) return;
+          if (state.dragging === "carrier") {
+            var currPt = clientToSvgCoords(clientX, clientY);
+            var dx = currPt.x - state.dragStartSvgPt.x;
+            var dy = currPt.y - state.dragStartSvgPt.y;
+            var nextX = Math.max(-185, Math.min(185, state.dragStartCarrierPos.x + dx));
+            var nextY = Math.max(-185, Math.min(185, state.dragStartCarrierPos.y + dy));
+            state.carrierX = Math.round(nextX * 10) / 10;
+            state.carrierY = Math.round(nextY * 10) / 10;
+          } else {
+            var currPointerDeg = getRawPointerDegFromXY(clientX, clientY);
+            var delta = currPointerDeg - state.dragStartPointerDeg;
+            state[state.dragging] = norm360(state.dragStartValueDeg + delta);
+          }
+          updateUI(false);
+          updateHud();
+        }
+
+        function finishDrag() {
+          state.dragging = null;
+          state.activePointerId = null;
+          state.twoFingerActive = false;
+          hud.classList.remove("visible");
+        }
+
+        var targets = ["turret", "stream", "carrier"];
+        for (var i = 0; i < targets.length; i++) {
+          (function (key) {
+            var el = document.getElementById(key + "Group");
+            if (!el) return;
+
+            el.addEventListener("pointerdown", function (e) {
+              if (e.cancelable) e.preventDefault();
+              e.stopPropagation();
+              if (state.twoFingerActive) return;
+              if (state.dragging && state.activePointerId !== null && state.activePointerId !== e.pointerId) return;
+              beginSingleDrag(key, e.clientX, e.clientY, e.pointerId);
+            });
+
+            el.addEventListener("touchstart", function (e) {
+              if (e.cancelable) e.preventDefault();
+              e.stopPropagation();
+              if (e.touches && e.touches.length === 2 && (key === "carrier" || state.dragging === "carrier")) {
+                state.dragging = "carrier";
+                state.twoFingerActive = true;
+                state.twoFingerStartAngle = getTwoFingerAngleDeg(e.touches[0], e.touches[1]);
+                state.twoFingerStartHeading = state.carrier;
+                updateHud();
+                hud.classList.add("visible");
+                return;
+              }
+              if (e.touches && e.touches.length === 1) {
+                beginSingleDrag(key, e.touches[0].clientX, e.touches[0].clientY, null);
+              }
+            }, { passive: false });
+
+            el.addEventListener("mousedown", function (e) {
+              if (window.PointerEvent) return;
+              if (e.cancelable) e.preventDefault();
+              e.stopPropagation();
+              beginSingleDrag(key, e.clientX, e.clientY, null);
+            });
+          })(targets[i]);
+        }
+
+        svg.addEventListener("touchstart", function (e) {
+          if (e.touches && e.touches.length === 2) {
+            if (state.dragging === "carrier") {
+              if (e.cancelable) e.preventDefault();
+              state.twoFingerActive = true;
+              state.twoFingerStartAngle = getTwoFingerAngleDeg(e.touches[0], e.touches[1]);
+              state.twoFingerStartHeading = state.carrier;
+              updateHud();
+              hud.classList.add("visible");
+            } else if (!state.dragging) {
+              var p1 = clientToSvgCoords(e.touches[0].clientX, e.touches[0].clientY);
+              var p2 = clientToSvgCoords(e.touches[1].clientX, e.touches[1].clientY);
+              if (isPointNearCarrier(p1) || isPointNearCarrier(p2)) {
+                if (e.cancelable) e.preventDefault();
+                state.dragging = "carrier";
+                state.twoFingerActive = true;
+                state.twoFingerStartAngle = getTwoFingerAngleDeg(e.touches[0], e.touches[1]);
+                state.twoFingerStartHeading = state.carrier;
+                updateHud();
+                hud.classList.add("visible");
+              }
+            }
+          }
+        }, { passive: false });
+
+        window.addEventListener("pointermove", function (e) {
+          if (!state.dragging || state.twoFingerActive) return;
+          if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+          if (e.cancelable) e.preventDefault();
+          moveSingleDrag(e.clientX, e.clientY);
+        }, { passive: false });
+
+        window.addEventListener("touchmove", function (e) {
+          if (!state.dragging) return;
+          if (e.cancelable) e.preventDefault();
+
+          if (e.touches && e.touches.length >= 2 && state.dragging === "carrier") {
+            if (!state.twoFingerActive) {
+              state.twoFingerActive = true;
+              state.twoFingerStartAngle = getTwoFingerAngleDeg(e.touches[0], e.touches[1]);
+              state.twoFingerStartHeading = state.carrier;
+            }
+            var currAngle = getTwoFingerAngleDeg(e.touches[0], e.touches[1]);
+            var angleDelta = currAngle - state.twoFingerStartAngle;
+            state.carrier = norm360(state.twoFingerStartHeading + angleDelta);
+            updateUI(false);
+            updateHud();
+            return;
+          }
+
+          if (state.twoFingerActive) return;
+
+          if (e.touches && e.touches.length === 1) {
+            moveSingleDrag(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: false });
+
+        window.addEventListener("mousemove", function (e) {
+          if (window.PointerEvent) return;
+          if (!state.dragging) return;
+          moveSingleDrag(e.clientX, e.clientY);
+        });
+
+        window.addEventListener("pointerup", function (e) {
+          if (!state.dragging) return;
+          if (state.twoFingerActive) return;
+          if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+          finishDrag();
+        });
+
+        window.addEventListener("pointercancel", function (e) {
+          if (!state.dragging) return;
+          if (state.twoFingerActive) return;
+          if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+          finishDrag();
+        });
+
+        window.addEventListener("touchend", function (e) {
+          if (!state.dragging) return;
+          if (e.touches && e.touches.length === 1 && state.dragging === "carrier") {
+            state.twoFingerActive = false;
+            state.dragStartSvgPt = clientToSvgCoords(e.touches[0].clientX, e.touches[0].clientY);
+            state.dragStartCarrierPos = { x: state.carrierX, y: state.carrierY };
+            updateHud();
+            return;
+          }
+          if (e.touches && e.touches.length > 0) return;
+          finishDrag();
+        });
+
+        window.addEventListener("touchcancel", function () {
+          if (state.dragging) finishDrag();
+        });
+
+        window.addEventListener("mouseup", function () {
+          if (window.PointerEvent) return;
+          if (state.dragging) finishDrag();
+        });
+      }
+
+      function bindNumericInput(inputId, stateKey) {
+        var el = document.getElementById(inputId);
+        if (!el) return;
+
+        el.addEventListener("focus", function () {
+          try {
+            el.select();
+          } catch (err) {}
+        });
+
+        el.addEventListener("input", function () {
+          var raw = el.value.trim();
+          if (raw === "") return;
+          var parsed = Number(raw);
+          if (!isNaN(parsed) && parsed >= 0 && parsed <= 359) {
+            state[stateKey] = Math.round(parsed);
+            updateUI(true);
+          }
+        });
+
+        function commitValue() {
+          var raw = el.value.trim();
+          if (raw === "" || isNaN(Number(raw))) {
+            el.value = state[stateKey];
+          } else {
+            state[stateKey] = norm360(Number(raw));
+            el.value = state[stateKey];
+          }
+          updateUI(false);
+        }
+
+        el.addEventListener("blur", commitValue);
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            commitValue();
+            el.blur();
+          }
+        });
+      }
+
+      function bindEvents() {
+        var modeBtns = document.querySelectorAll(".mode-btn");
+        for (var i = 0; i < modeBtns.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              state.mode = Number(btn.getAttribute("data-mode"));
+              updateUI(false);
+            });
+          })(modeBtns[i]);
+        }
+
+        document.getElementById("rngTurret").addEventListener("input", function (e) {
+          state.turret = norm360(e.target.value);
+          updateUI(false);
+        });
+        document.getElementById("rngStream").addEventListener("input", function (e) {
+          state.stream = norm360(e.target.value);
+          updateUI(false);
+        });
+        document.getElementById("rngCarrier").addEventListener("input", function (e) {
+          state.carrier = norm360(e.target.value);
+          updateUI(false);
+        });
+
+        bindNumericInput("numTurret", "turret");
+        bindNumericInput("numStream", "stream");
+        bindNumericInput("numCarrier", "carrier");
+
+        var stepBtns = document.querySelectorAll(".step-btn");
+        for (var j = 0; j < stepBtns.length; j++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              var target = btn.getAttribute("data-target");
+              var delta = Number(btn.getAttribute("data-delta"));
+              state[target] = norm360(state[target] + delta);
+              updateUI(false);
+            });
+          })(stepBtns[j]);
+        }
+
+        document.getElementById("btnAlignStern").addEventListener("click", function () {
+          state.turret = norm360(state.carrier + 180);
+          updateUI(false);
+        });
+
+        document.getElementById("btnResetCarrierPos").addEventListener("click", function () {
+          state.carrier = norm360(state.turret + 180);
+          var coords = getDefaultCarrierCoords(state.turret);
+          state.carrierX = coords.x;
+          state.carrierY = coords.y;
+          updateUI(false);
+        });
+
+        document.getElementById("btnLang").addEventListener("click", function () {
+          state.lang = state.lang === "zh" ? "en" : "zh";
+          updateUI(false);
+        });
+
+        document.getElementById("btnScrollDetails").addEventListener("click", function () {
+          var sec = document.getElementById("detailsSection");
+          if (sec && sec.scrollIntoView) {
+            sec.scrollIntoView({ behavior: "smooth" });
+          }
+        });
+
+        var modal = document.getElementById("installModal");
+        document.getElementById("btnInstall").addEventListener("click", function () {
+          modal.classList.add("open");
+        });
+        document.getElementById("btnCloseModal").addEventListener("click", function () {
+          modal.classList.remove("open");
+        });
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal) modal.classList.remove("open");
+        });
+      }
+
+      function initPWA() {
+        try {
+          var canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.fillStyle = "#18181B"; ctx.fillRect(0, 0, 230, 24);
+          ctx.fillStyle = "#3F3F46"; ctx.fillRect(230, 0, 128, 24);
+          ctx.fillStyle = "#A1A1AA"; ctx.fillRect(358, 0, 102, 24);
+          ctx.fillStyle = "#D4D4D8"; ctx.fillRect(460, 0, 52, 24);
+
+          ctx.strokeStyle = "#18181B";
+          ctx.lineWidth = 18;
+          ctx.beginPath();
+          ctx.arc(256, 266, 185, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(18, 154, 88, 0.28)";
+          ctx.beginPath();
+          ctx.moveTo(256, 266);
+          ctx.arc(256, 266, 170, -Math.PI * 0.67, -Math.PI * 0.33);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#A1A1AA";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(256, 62); ctx.lineTo(256, 470);
+          ctx.moveTo(52, 266); ctx.lineTo(460, 266);
+          ctx.stroke();
+
+          ctx.fillStyle = "#18181B";
+          ctx.beginPath();
+          ctx.moveTo(256, 122);
+          ctx.lineTo(292, 266);
+          ctx.lineTo(256, 368);
+          ctx.lineTo(220, 266);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(256, 266, 16, 0, Math.PI * 2);
+          ctx.fill();
+
+          var iconUrl = canvas.toDataURL("image/png");
+          var appleIcon = document.getElementById("apple-touch-icon");
+          if (appleIcon) appleIcon.href = iconUrl;
+
+          var manifest = {
+            name: "Vector Dial Azimuth Check",
+            short_name: "Vector Dial",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#FFFFFF",
+            theme_color: "#FFFFFF",
+            icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+          };
+          var manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+          var manifestLink = document.getElementById("pwa-manifest");
+          if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+          if ("serviceWorker" in navigator && location.protocol && location.protocol.indexOf("http") === 0) {
+            var swCode = "var CACHE='vector-dial-v9';self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(['./']);}));self.skipWaiting();});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}));});self.addEventListener('fetch',function(e){e.respondWith(fetch(e.request).catch(function(){return caches.match(e.request);}));});";
+            var swBlob = new Blob([swCode], { type: "application/javascript" });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+          }
+        } catch (err) {}
+      }
+
+      function bootstrap() {
+        buildTicks();
+        setupRadarDrag();
+        bindEvents();
+        updateUI(false);
+        initPWA();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
